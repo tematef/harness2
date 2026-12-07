@@ -794,7 +794,7 @@ def run_verify(
         dst = tree / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(resolved.fixture / rel, dst)
-    env = dict(os.environ)
+    env = config.scrub_env()
     env.update(HOME=str(home), PYTHONDONTWRITEBYTECODE="1", EDITOR="true", VISUAL="true")
     start = time.monotonic()
     timed_out = False
@@ -1000,7 +1000,7 @@ def _run_judge_once(
         if d.exists():
             shutil.rmtree(d)
         d.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ)
+    env = config.scrub_env()
     env.update(
         HOME=str(home),
         EDITOR="true",

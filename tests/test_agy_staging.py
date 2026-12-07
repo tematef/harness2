@@ -392,6 +392,20 @@ class TestShimsAndRolloutEnv(_StagingCase):
 
         self.assertEqual(norm(*envs["with"]), norm(*envs["without"]))
 
+    def test_prepare_rollout_drops_host_secrets(self) -> None:
+        base = {
+            "PATH": "/usr/bin:/bin",
+            "ANTHROPIC_API_KEY": "sk-ant",
+            "GITHUB_TOKEN": "ghp",
+            "HARNESS2_JUDGE_API_KEY": "judge",
+            "GOOGLE_CLOUD_PROJECT": "proj",
+        }
+        env = prepare_rollout(self.materialise("with"), self.tmp / "run-scrub", base_env=base)
+        for key in ("ANTHROPIC_API_KEY", "GITHUB_TOKEN", "HARNESS2_JUDGE_API_KEY"):
+            self.assertNotIn(key, env)
+        self.assertEqual(env["GOOGLE_CLOUD_PROJECT"], "proj")
+        self.assertEqual(base["ANTHROPIC_API_KEY"], "sk-ant")  # base_env not mutated
+
     def test_prepare_rollout_fresh_home_per_run(self) -> None:
         inst = self.materialise("with")
         run = self.tmp / "run"

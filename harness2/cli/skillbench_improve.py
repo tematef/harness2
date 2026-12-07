@@ -1075,7 +1075,7 @@ def run_improver_once(
         work,
     ):
         d.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ)
+    env = config.scrub_env()
     env.update(
         HOME=str(home),
         EDITOR="true",

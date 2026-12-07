@@ -713,7 +713,8 @@ def prepare_rollout(
     `<run>/home` is rebuilt from the install (stale files and refreshed tokens from an earlier
     attempt are dropped); `<run>/side_effects/` receives what the shims capture. The env puts
     the shims first on PATH, sets `EDITOR=VISUAL=true` and points HOME and the XDG dirs into the
-    throwaway home. `base_env` (default `os.environ`) is not mutated.
+    throwaway home. `base_env` (default `os.environ`) is not mutated; runner and host secrets
+    (`config.SCRUB_ENV`) are dropped, since agy authenticates through its own staged HOME.
     """
     run_dir = Path(run_dir)
     home = run_dir / "home"
@@ -723,7 +724,7 @@ def prepare_rollout(
     shutil.copytree(Path(install.staging_dir) / "home", home, symlinks=False)
     side = run_dir / "side_effects"
     side.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ if base_env is None else base_env)
+    env = config.scrub_env(base_env)
     shims = Path(install.staging_dir) / "shims"
     path = env.get("PATH") or os.defpath
     env.update(
